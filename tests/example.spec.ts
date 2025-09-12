@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { TIMEOUT } from 'dns';
 import { TestDataGenerator } from '../src/utils/TestDataGenerator';
 
+
 test('has title', async ({ page }) => {
   await page.goto('https://playwright.dev/',{timeout : 60000});
 
@@ -44,4 +45,3 @@ test('generate random test data', () => {
   const randomDate = TestDataGenerator.generateRandomDate(new Date('2020-01-01'), new Date('2025-12-31'));
   console.log('Random Date:', randomDate);
 });
-

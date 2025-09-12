@@ -3,6 +3,8 @@ import { TIMEOUT } from 'dns';
 import { getTestData, getJsonArray, getJsonObject } from '../utils/testdatareader';
 import { customLogger } from '../logger/customLogger';
 import { TestDataGenerator}  from '../utils/TestDataGenerator';
+import { setDevice } from '../utils/DeviceUtils';
+import { VisualUtil } from '../utils/VisualUtils';
 
 const logger = new customLogger();
 test('has title', async ({ page }) => {
@@ -123,9 +125,68 @@ test('generate random test data', () => {
   console.log('Random Date:', randomDate);
 });
 
+test('homepage visual test', async ({ page }) => {
+  await page.goto('https://playwright.dev/');
+
+  // Compare the screenshot with baseline
+  expect(await page.screenshot()).toMatchSnapshot('homepage.png');
+});
+
+test('time and date specific element test', async ({ page }) => {
+  // Navigate with relaxed wait condition
+  await page.goto('https://www.timeanddate.com/', {
+    waitUntil: 'domcontentloaded',
+    timeout: 60000,
+  });
+
+  const mainContentSection = page.locator("(//body//section[@data-ssg='explore-box']//div[@class='tad-box__content'])[1]");
+  const liveClockElement = page.locator('//*[@id="clk_box"]');
+
+  // Hide dynamic clock
+  await liveClockElement.evaluate(el => el.style.visibility = 'hidden');
+
+  // Wait for content to appear
+  await mainContentSection.waitFor({ state: 'visible', timeout: 10000 });
+
+  // Take screenshot for visual test
+  expect(await mainContentSection.screenshot()).toMatchSnapshot('main-content.png');
+});
+
+test('mobile view snapshot', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 }); // iPhone X
+  await page.goto('https://playwright.dev/');
+  expect(await page.screenshot()).toMatchSnapshot('mobile-homepage.png');
+});
+
+test('Open Amazon on iPhoneX viewport', async ({ page }) => {
+  await setDevice(page, "iPhoneX"); // just one call
+  await page.goto("https://www.amazon.com");
+  await page.screenshot({ path: "amazon-iPhoneX.png" });
+  expect(await page.screenshot()).toMatchSnapshot( "amazon-iPhoneX.png",{threshold : 0.9});
+});
+
+test('dummy visual test', async ({ page }, testInfo) => {
+  await page.goto('https://example.com');
+  expect(await page.screenshot()).toMatchSnapshot(`${testInfo.title}.png`);
+  console.log(testInfo.snapshotDir, testInfo.outputDir , testInfo.annotations);
+});
 
 
+test('Homepage full-page visual test', async ({ page }, testInfo) => {
+  await page.goto('https://playwright.dev/');
+  await VisualUtil.compareFullPage(page, testInfo.title);
+});
 
+test('Docs link visual test', async ({ page }) => {
+  await page.goto('https://playwright.dev/');
+  const docsLink = page.locator('//a[text() ="Get started"]');
+  await VisualUtil.compareElement(docsLink, 'docs-link');
+});
+
+test('Mobile layout test', async ({ page }) => {
+  await page.goto('https://playwright.dev/');
+  await VisualUtil.compareResponsive(page, 'homepage-mobile', 375, 812);
+});
 
 
 

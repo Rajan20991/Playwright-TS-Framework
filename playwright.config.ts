@@ -37,7 +37,7 @@ export default defineConfig({
     // screenshot: 'only-on-failure',
     trace: 'on-first-retry',
     // video: "on-first-retry",
-    headless:false,
+    headless:true,
     launchOptions: {
     slowMo: 1000,          // slows each action by 1s
    },

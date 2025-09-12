@@ -29,7 +29,14 @@ export default defineConfig({
     // baseURL: 'http://localhost:3000',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
+    // Proxy settings used for all pages in the test.
+    // proxy: {
+    //   server: 'http://myproxy.com:3128',
+    //   bypass: 'localhost',
+    // },
+    // screenshot: 'only-on-failure',
     trace: 'on-first-retry',
+    // video: "on-first-retry",
     headless:false,
     launchOptions: {
     slowMo: 1000,          // slows each action by 1s

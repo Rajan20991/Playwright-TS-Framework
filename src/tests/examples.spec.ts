@@ -3,8 +3,9 @@ import { TIMEOUT } from 'dns';
 import { getTestData, getJsonArray, getJsonObject } from '../utils/testdatareader';
 import { customLogger } from '../logger/customLogger';
 import { TestDataGenerator}  from '../utils/TestDataGenerator';
-import { setDevice } from '../utils/DeviceUtils';
-import { VisualUtil } from '../utils/VisualUtils';
+import { setDevice } from '../utils/VisualTestingUtility/DeviceUtils';
+import { VisualUtil } from '../utils/VisualTestingUtility/VisualUtils';
+import { AxeBuilder } from '@axe-core/playwright'
 
 const logger = new customLogger();
 test('has title', async ({ page }) => {
@@ -187,6 +188,129 @@ test('Mobile layout test', async ({ page }) => {
   await page.goto('https://playwright.dev/');
   await VisualUtil.compareResponsive(page, 'homepage-mobile', 375, 812);
 });
+
+test('Example Page should not have any automatic accessibility violations', async ({ page }) => {
+  await page.goto('https://playwright.dev/');
+
+  // Run the accessibility scan
+  const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
+
+  // Check for serious violations
+  const seriousViolations = accessibilityScanResults.violations.filter(
+    violation => violation.impact === 'serious' || violation.impact === 'critical'
+  );
+
+  // This test will fail and report any serious accessibility issues it finds automatically.
+  expect(seriousViolations).toEqual([]);
+});
+
+test('Specific section of a page Navigation menu should have no automatically detectable accessibility violations on playwright.dev', async ({ page }) => {
+ // Go to Playwright site
+ await page.goto('https://playwright.dev/');
+
+ // If the nav is hidden, click the "Toggle menu" button
+//   const toggle = page.getByRole('button', { name: /menu|toggle/i });
+//   if (await toggle.count() > 0) {
+//     await toggle.click();
+//   }
+
+ // Wait for the main nav to appear
+ const nav = page.locator('nav[aria-label="Main"]');
+ await expect(nav).toBeVisible({ timeout: 5000 });
+
+ // Run axe-core accessibility scan scoped to the navigation
+ const results = await new AxeBuilder({ page })
+ .include('nav[aria-label="Main"]')
+ .analyze();
+
+ // Log violations if any
+//   if (results.violations.length > 0) {
+//     console.log('Accessibility Violations:', JSON.stringify(results.violations, null, 2));
+//   }
+
+ // Assert no violations
+ expect(results.violations).toEqual([]);
+});
+
+test('Exclude specific section of a page should not have any accessibility violations outside of known-issue elements', async ({ page }) => {
+ // 1. Navigate to a real Playwright docs page
+ await page.goto('https://playwright.dev/docs/intro');
+
+ // 2. Run axe-core scan, excluding a known issue element (e.g. search box container)
+ const results = await new AxeBuilder({ page })
+   .exclude('#docsearch') // pretend this has known issues
+   .analyze();
+
+ // 3. Log violations for teaching/debugging
+ if (results.violations.length > 0) {
+   console.log('Accessibility Violations (excluding #docsearch):',
+     JSON.stringify(results.violations, null, 2)
+   );
+ }
+
+ // 4. Assert there are no other violations
+ expect(results.violations).toEqual([]);
+});
+
+test('WCAG validation should not have any automatically detectable WCAG A or AA violations', async ({ page }) => {
+ await page.goto('https://playwright.dev/');
+
+ const accessibilityScanResults = await new AxeBuilder({ page })
+     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+     .analyze();
+
+ expect(accessibilityScanResults.violations).toEqual([]);
+});
+
+test('Exclude known accessibility issues should not have any violations outside of rules with known issues', async ({
+ page,
+}) => {
+ await page.goto('http://127.0.0.1:5501/tests/accessibility.html');
+
+ const accessibilityScanResults = await new AxeBuilder({ page })
+     .disableRules(['color-contrast', 'heading-order', 'label', 'aria-required-attr'])
+     .analyze();
+
+ expect(accessibilityScanResults.violations).toEqual([]);
+});
+
+test('Accessibilty Scan example with attachment', async ({ page }, testInfo) => {
+ await page.goto('https://playwright.dev/');
+
+ const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
+
+ await testInfo.attach('accessibility-scan-results', {
+   body: JSON.stringify(accessibilityScanResults, null, 2),
+   contentType: 'application/json'
+ });
+
+ expect(accessibilityScanResults.violations.length).toBeGreaterThan(1);
+});
+
+test('Exclude serious and critical violations', async ({ page }) => {
+  await page.goto('https://playwright.dev/');
+
+  // Run the accessibility scan
+  const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
+
+  // Check for serious violations
+  const seriousViolations = accessibilityScanResults.violations.filter(
+    violation => violation.impact === 'serious' || violation.impact === 'critical'
+  );
+
+  // This test will fail and report any serious accessibility issues it finds automatically.
+  expect(seriousViolations).toEqual([]);
+});
+
+
+
+
+
+
+
+
+
+
 
 
 

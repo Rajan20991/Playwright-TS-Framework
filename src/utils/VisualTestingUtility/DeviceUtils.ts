@@ -1,5 +1,5 @@
 // utils/deviceUtils.js
-
+import { Page } from '@playwright/test';
 
 
 type Device = {
@@ -24,7 +24,7 @@ const devices: Record<string, Device> = {
 };
 
 
-export async function setDevice(page, deviceName: string): Promise<void> {
+export async function setDevice(page : Page, deviceName: string): Promise<void> {
  if (!devices[deviceName]) {
    throw new Error(
      `Device "${deviceName}" not found. Available devices: ${Object.keys(

@@ -11,7 +11,7 @@ export class LoginPage {
     readonly welcomeMessage;
     readonly productsTitle;
 
-  constructor(page) {
+  constructor(page:Page) {
     this.page = page;
     this.usernameInput = page.locator('#user-name');
     this.passwordInput = page.locator('#password');
@@ -30,7 +30,7 @@ async goto() {
     await this.page.goto('https://www.saucedemo.com');
   }
 
-  async login(username, password) {
+  async login(username : string, password : string) {
     //logger.info('Filling username and password');
     await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
